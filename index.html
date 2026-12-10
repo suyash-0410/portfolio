@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script>
   tailwind.config = {
@@ -521,9 +522,141 @@ function Footer() {
   );
 }
 
+function Intro() {
+  const [show, setShow] = useState(() => {
+    try { return !window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return true; }
+  });
+
+  useEffect(() => {
+    if (!show) return;
+    const t = setTimeout(() => setShow(false), 6400);
+    return () => clearTimeout(t);
+  }, [show]);
+
+  if (!show) return null;
+
+  const line = (d, delay, width = 3) => (
+    <path
+      pathLength="1"
+      className="intro-line"
+      style={{ animationDelay: `${delay}s` }}
+      strokeWidth={width}
+      d={d}
+    />
+  );
+
+  return (
+    <div
+      onClick={() => setShow(false)}
+      className="fixed inset-0 z-[100] flex cursor-pointer flex-col items-center justify-center bg-[#2a1247] px-4"
+      style={{ animation: "introOut 0.7s ease 5.7s forwards" }}
+      aria-hidden="true"
+    >
+      <style>{`
+        @keyframes introDraw { to { stroke-dashoffset: 0; } }
+        @keyframes introFade { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes introPop { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: scale(1); } }
+        @keyframes introOut { to { opacity: 0; visibility: hidden; } }
+        @keyframes introCar { from { transform: translateX(-50px); } to { transform: translateX(640px); } }
+        @keyframes introWave { from { transform: translateX(0); } to { transform: translateX(-75px); } }
+        @keyframes introTwinkle { 0%, 100% { opacity: 0.2; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.3); } }
+        @keyframes introGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+        .intro-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: introDraw 0.7s ease forwards; }
+        .intro-fade { opacity: 0; animation: introFade 0.9s ease forwards; }
+        .intro-pop { opacity: 0; transform-box: fill-box; transform-origin: center; animation: introPop 0.9s cubic-bezier(.2,1.4,.4,1) forwards; }
+        .intro-car { animation: introCar 2.4s linear 3.3s both; }
+        .intro-wave { animation: introWave 1.6s linear infinite; }
+        .intro-star { transform-box: fill-box; transform-origin: center; animation: introTwinkle 1.6s ease-in-out infinite; }
+        .intro-rule { transform-box: fill-box; transform-origin: left center; transform: scaleX(0); animation: introGrow 0.9s ease 2.8s forwards; }
+      `}</style>
+      <svg
+        viewBox="0 0 600 310"
+        className="w-[min(92vw,640px)]"
+        fill="none"
+        stroke="#c4a6ff"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        {/* Water, with a moving wave */}
+        <g className="intro-wave" style={{ animationPlayState: "running" }}>
+          {line("M-75 282 Q -37.5 272 0 282 T 75 282 T 150 282 T 225 282 T 300 282 T 375 282 T 450 282 T 525 282 T 600 282 T 675 282", 0.1, 2)}
+        </g>
+
+        {/* Piers */}
+        {line("M50 208 H90 V262 H50 Z", 0.3, 3)}
+        {line("M510 208 H550 V262 H510 Z", 0.3, 3)}
+
+        {/* Deck (roadway) */}
+        {line("M20 200 H580", 0.5, 4)}
+        {line("M20 208 H580", 0.6, 2)}
+
+        {/* Truss chords */}
+        {line("M60 110 H540", 0.8, 4)}
+        {line("M60 200 H540", 0.9, 3)}
+
+        {/* Warren diagonals */}
+        {line("M60 200 L120 110 L180 200 L240 110 L300 200 L360 110 L420 200 L480 110 L540 200", 1.1, 3)}
+
+        {/* Verticals */}
+        {line("M60 110 V200", 1.4, 3)}
+        {line("M120 110 V200", 1.45, 3)}
+        {line("M240 110 V200", 1.5, 3)}
+        {line("M360 110 V200", 1.55, 3)}
+        {line("M480 110 V200", 1.6, 3)}
+        {line("M540 110 V200", 1.65, 3)}
+
+        {/* Sparkles above the truss */}
+        <circle cx="150" cy="70" r="3" fill="#c4a6ff" stroke="none" className="intro-star" style={{ animationDelay: "2.2s" }} />
+        <circle cx="300" cy="50" r="2.5" fill="#c4a6ff" stroke="none" className="intro-star" style={{ animationDelay: "2.6s" }} />
+        <circle cx="450" cy="72" r="3" fill="#c4a6ff" stroke="none" className="intro-star" style={{ animationDelay: "3s" }} />
+
+        {/* Car driving across the deck */}
+        <g className="intro-car">
+          <rect x="0" y="184" width="40" height="13" rx="3" fill="#c4a6ff" stroke="none" />
+          <rect x="9" y="176" width="22" height="10" rx="2" fill="#c4a6ff" stroke="none" />
+          <circle cx="10" cy="200" r="4" fill="#2a1247" stroke="#c4a6ff" strokeWidth="2" />
+          <circle cx="30" cy="200" r="4" fill="#2a1247" stroke="#c4a6ff" strokeWidth="2" />
+        </g>
+
+        {/* Name, centred in the truss opening */}
+        <text
+          x="300"
+          y="164"
+          textAnchor="middle"
+          className="intro-pop"
+          style={{ animationDelay: "2.1s", fontFamily: "Pacifico, cursive", fontSize: "40px" }}
+          fill="#ffffff"
+          stroke="#2a1247"
+          strokeWidth="8"
+          paintOrder="stroke"
+        >
+          Suyash Waghchoure
+        </text>
+
+        {/* Gold rule under the name */}
+        <rect x="170" y="176" width="260" height="2.5" rx="1.25" fill="#c4a6ff" stroke="none" className="intro-rule" />
+
+        {/* Subtitle below the bridge */}
+        <text
+          x="300"
+          y="302"
+          textAnchor="middle"
+          className="intro-fade"
+          style={{ animationDelay: "3.2s", letterSpacing: "0.3em", fontSize: "13px" }}
+          fill="#c4a6ff"
+          stroke="none"
+        >
+          CIVIL ENGINEER
+        </text>
+      </svg>
+    </div>
+  );
+}
+
 function App() {
   return (
     <>
+      <Intro />
       <Nav />
       <main>
         <Hero />
